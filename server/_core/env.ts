@@ -10,19 +10,23 @@ export const ENV = {
 };
 
 // Validate required environment variables
+//
+// This project authenticates users through Firebase (client/src/context/AuthContext)
+// and calls the Coopvest API over HTTP (VITE_API_URL). The OAuth values below belong
+// to the older tRPC flow, which no live screen reaches, so a missing value must not
+// take the site down: it is reported as a warning and the server keeps serving.
 const validateEnvironment = () => {
-  const errors: string[] = [];
   const warnings: string[] = [];
 
-  // Required variables
+  // Needed only by the legacy tRPC OAuth flow
   if (!ENV.oAuthServerUrl) {
-    errors.push("OAUTH_SERVER_URL is not configured");
+    warnings.push("OAUTH_SERVER_URL is not configured (legacy OAuth flow disabled)");
   }
   if (!ENV.appId) {
-    errors.push("VITE_APP_ID is not configured");
+    warnings.push("VITE_APP_ID is not configured (legacy OAuth flow disabled)");
   }
   if (!ENV.cookieSecret) {
-    errors.push("JWT_SECRET is not configured");
+    warnings.push("JWT_SECRET is not configured (legacy OAuth flow disabled)");
   }
 
   // Optional variables with warnings
@@ -33,25 +37,9 @@ const validateEnvironment = () => {
     warnings.push("VITE_ANALYTICS_WEBSITE_ID is not configured (analytics disabled)");
   }
 
-  // Log warnings
-  if (warnings.length > 0) {
-    warnings.forEach(warning => {
-      console.warn(`[Config] ⚠️  ${warning}`);
-    });
-  }
-
-  // Log errors and exit if critical variables are missing
-  if (errors.length > 0) {
-    errors.forEach(error => {
-      console.error(`[Config] ❌ ${error}`);
-    });
-    if (ENV.isProduction) {
-      console.error("[Config] Critical environment variables are missing. Exiting.");
-      process.exit(1);
-    } else {
-      console.warn("[Config] Running in development mode with missing variables.");
-    }
-  }
+  warnings.forEach(warning => {
+    console.warn(`[Config] ${warning}`);
+  });
 };
 
 // Run validation on module load
